@@ -7332,7 +7332,12 @@ a.anchor-link {
     if (!diagrams.length) {
       return;
     }
-    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.7.0/mermaid.esm.min.mjs")).default;
+    const mermaid = (await import("https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.10.0/mermaid.esm.min.mjs")).default;
+    const elkUrl = "https://cdnjs.cloudflare.com/ajax/libs/mermaid-layout-elk/0.1.9/mermaid-layout-elk.esm.min.mjs";
+    if(elkUrl) {
+      const elkLayouts = (await import(elkUrl)).default;
+      mermaid.registerLayoutLoaders(elkLayouts);
+    }
     const parser = new DOMParser();
 
     mermaid.initialize({
@@ -7429,7 +7434,8 @@ a.anchor-link {
      * Post-process to ensure mermaid diagrams contain only valid SVG and XHTML.
      */
     function cleanMermaidSvg(svg) {
-      return svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      svg = svg.replace(RE_VOID_ELEMENT, replaceVoidElement);
+      return `${SVG_XML_HEADER}${svg}`;
     }
 
 
@@ -7455,6 +7461,285 @@ a.anchor-link {
       }
       return `<${tag} ${rest}>`;
     }
+
+
+  /**
+   * Named HTML entities with their decimal equivalent codes.
+   *
+   * @see https://www.w3.org/TR/WD-html40-970708/sgml/entities.html
+   * */
+  const HTML_ENTITIES = `<!ENTITY Aacute "&#193;">
+<!ENTITY aacute "&#225;">
+<!ENTITY Acirc "&#194;">
+<!ENTITY acirc "&#226;">
+<!ENTITY acute "&#180;">
+<!ENTITY AElig "&#198;">
+<!ENTITY aelig "&#230;">
+<!ENTITY Agrave "&#192;">
+<!ENTITY agrave "&#224;">
+<!ENTITY alefsym "&#8501;">
+<!ENTITY Alpha "&#913;">
+<!ENTITY alpha "&#945;">
+<!ENTITY amp "&#38;">
+<!ENTITY and "&#8869;">
+<!ENTITY ang "&#8736;">
+<!ENTITY Aring "&#197;">
+<!ENTITY aring "&#229;">
+<!ENTITY asymp "&#8776;">
+<!ENTITY Atilde "&#195;">
+<!ENTITY atilde "&#227;">
+<!ENTITY Auml "&#196;">
+<!ENTITY auml "&#228;">
+<!ENTITY bdquo "&#8222;">
+<!ENTITY Beta "&#914;">
+<!ENTITY beta "&#946;">
+<!ENTITY brvbar "&#166;">
+<!ENTITY bull "&#8226;">
+<!ENTITY cap "&#8745;">
+<!ENTITY Ccedil "&#199;">
+<!ENTITY ccedil "&#231;">
+<!ENTITY cedil "&#184;">
+<!ENTITY cent "&#162;">
+<!ENTITY Chi "&#935;">
+<!ENTITY chi "&#967;">
+<!ENTITY circ "&#710;">
+<!ENTITY clubs "&#9827;">
+<!ENTITY cong "&#8773;">
+<!ENTITY copy "&#169;">
+<!ENTITY crarr "&#8629;">
+<!ENTITY cup "&#8746;">
+<!ENTITY curren "&#164;">
+<!ENTITY dagger "&#8224;">
+<!ENTITY Dagger "&#8225;">
+<!ENTITY darr "&#8595;">
+<!ENTITY dArr "&#8659;">
+<!ENTITY deg "&#176;">
+<!ENTITY Delta "&#916;">
+<!ENTITY delta "&#948;">
+<!ENTITY diams "&#9830;">
+<!ENTITY divide "&#247;">
+<!ENTITY Eacute "&#201;">
+<!ENTITY eacute "&#233;">
+<!ENTITY Ecirc "&#202;">
+<!ENTITY ecirc "&#234;">
+<!ENTITY Egrave "&#200;">
+<!ENTITY egrave "&#232;">
+<!ENTITY empty "&#8709;">
+<!ENTITY emsp "&#8195;">
+<!ENTITY ensp "&#8194;">
+<!ENTITY epsilon "&#949;">
+<!ENTITY Epsilon "&#917;">
+<!ENTITY equiv "&#8801;">
+<!ENTITY Eta "&#919;">
+<!ENTITY eta "&#951;">
+<!ENTITY ETH "&#208;">
+<!ENTITY eth "&#240;">
+<!ENTITY Euml "&#203;">
+<!ENTITY euml "&#235;">
+<!ENTITY exist "&#8707;">
+<!ENTITY fnof "&#402;">
+<!ENTITY forall "&#8704;">
+<!ENTITY frac12 "&#189;">
+<!ENTITY frac14 "&#188;">
+<!ENTITY frac34 "&#190;">
+<!ENTITY frasl "&#8260;">
+<!ENTITY Gamma "&#915;">
+<!ENTITY gamma "&#947;">
+<!ENTITY ge "&#8805;">
+<!ENTITY gt "&#62;">
+<!ENTITY harr "&#8596;">
+<!ENTITY hArr "&#8660;">
+<!ENTITY hearts "&#9829;">
+<!ENTITY hellip "&#8230;">
+<!ENTITY Iacute "&#205;">
+<!ENTITY iacute "&#237;">
+<!ENTITY Icirc "&#206;">
+<!ENTITY icirc "&#238;">
+<!ENTITY iexcl "&#161;">
+<!ENTITY Igrave "&#204;">
+<!ENTITY igrave "&#236;">
+<!ENTITY image "&#8465;">
+<!ENTITY infin "&#8734;">
+<!ENTITY int "&#8747;">
+<!ENTITY Iota "&#921;">
+<!ENTITY iota "&#953;">
+<!ENTITY iquest "&#191;">
+<!ENTITY isin "&#8712;">
+<!ENTITY Iuml "&#207;">
+<!ENTITY iuml "&#239;">
+<!ENTITY Kappa "&#922;">
+<!ENTITY kappa "&#954;">
+<!ENTITY Lambda "&#923;">
+<!ENTITY lambda "&#955;">
+<!ENTITY lang "&#9001;">
+<!ENTITY laquo "&#171;">
+<!ENTITY larr "&#8592;">
+<!ENTITY lArr "&#8656;">
+<!ENTITY lceil "&#8968;">
+<!ENTITY ldquo "&#8220;">
+<!ENTITY le "&#8804;">
+<!ENTITY lfloor "&#8970;">
+<!ENTITY lowast "&#8727;">
+<!ENTITY loz "&#9674;">
+<!ENTITY lrm "&#8206;">
+<!ENTITY lsaquo "&#8249;">
+<!ENTITY lsquo "&#8216;">
+<!ENTITY lt "&#60;">
+<!ENTITY macr "&#175;">
+<!ENTITY mdash "&#8212;">
+<!ENTITY micro "&#181;">
+<!ENTITY middot "&#183;">
+<!ENTITY minus "&#8722;">
+<!ENTITY Mu "&#924;">
+<!ENTITY mu "&#956;">
+<!ENTITY nabla "&#8711;">
+<!ENTITY nbsp "&#160;">
+<!ENTITY ndash "&#8211;">
+<!ENTITY ne "&#8800;">
+<!ENTITY ni "&#8715;">
+<!ENTITY not "&#172;">
+<!ENTITY notin "&#8713;">
+<!ENTITY nsub "&#8836;">
+<!ENTITY Ntilde "&#209;">
+<!ENTITY ntilde "&#241;">
+<!ENTITY Nu "&#925;">
+<!ENTITY nu "&#957;">
+<!ENTITY Oacute "&#211;">
+<!ENTITY oacute "&#243;">
+<!ENTITY Ocirc "&#212;">
+<!ENTITY ocirc "&#244;">
+<!ENTITY OElig "&#338;">
+<!ENTITY oelig "&#339;">
+<!ENTITY Ograve "&#210;">
+<!ENTITY ograve "&#242;">
+<!ENTITY oline "&#8254;">
+<!ENTITY Omega "&#937;">
+<!ENTITY omega "&#969;">
+<!ENTITY Omicron "&#927;">
+<!ENTITY omicron "&#959;">
+<!ENTITY oplus "&#8853;">
+<!ENTITY or "&#8870;">
+<!ENTITY ordf "&#170;">
+<!ENTITY ordm "&#186;">
+<!ENTITY Oslash "&#216;">
+<!ENTITY oslash "&#248;">
+<!ENTITY Otilde "&#213;">
+<!ENTITY otilde "&#245;">
+<!ENTITY otimes "&#8855;">
+<!ENTITY Ouml "&#214;">
+<!ENTITY ouml "&#246;">
+<!ENTITY para "&#182;">
+<!ENTITY part "&#8706;">
+<!ENTITY permil "&#8240;">
+<!ENTITY perp "&#8869;">
+<!ENTITY Phi "&#934;">
+<!ENTITY phi "&#966;">
+<!ENTITY Pi "&#928;">
+<!ENTITY pi "&#960;">
+<!ENTITY piv "&#982;">
+<!ENTITY plusmn "&#177;">
+<!ENTITY pound "&#163;">
+<!ENTITY prime "&#8242;">
+<!ENTITY Prime "&#8243;">
+<!ENTITY prod "&#8719;">
+<!ENTITY prop "&#8733;">
+<!ENTITY Psi "&#936;">
+<!ENTITY psi "&#968;">
+<!ENTITY quot "&#34;">
+<!ENTITY radic "&#8730;">
+<!ENTITY rang "&#9002;">
+<!ENTITY raquo "&#187;">
+<!ENTITY rarr "&#8594;">
+<!ENTITY rArr "&#8658;">
+<!ENTITY rceil "&#8969;">
+<!ENTITY rdquo "&#8221;">
+<!ENTITY real "&#8476;">
+<!ENTITY reg "&#174;">
+<!ENTITY rfloor "&#8971;">
+<!ENTITY Rho "&#929;">
+<!ENTITY rho "&#961;">
+<!ENTITY rlm "&#8207;">
+<!ENTITY rsaquo "&#8250;">
+<!ENTITY rsquo "&#8217;">
+<!ENTITY sbquo "&#8218;">
+<!ENTITY Scaron "&#352;">
+<!ENTITY scaron "&#353;">
+<!ENTITY sdot "&#8901;">
+<!ENTITY sect "&#167;">
+<!ENTITY shy "&#173;">
+<!ENTITY Sigma "&#931;">
+<!ENTITY sigma "&#963;">
+<!ENTITY sigmaf "&#962;">
+<!ENTITY sim "&#8764;">
+<!ENTITY spades "&#9824;">
+<!ENTITY sub "&#8834;">
+<!ENTITY sube "&#8838;">
+<!ENTITY sum "&#8721;">
+<!ENTITY sup "&#8835;">
+<!ENTITY sup1 "&#185;">
+<!ENTITY sup2 "&#178;">
+<!ENTITY sup3 "&#179;">
+<!ENTITY supe "&#8839;">
+<!ENTITY szlig "&#223;">
+<!ENTITY Tau "&#932;">
+<!ENTITY tau "&#964;">
+<!ENTITY there4 "&#8756;">
+<!ENTITY Theta "&#920;">
+<!ENTITY theta "&#952;">
+<!ENTITY thetasym "&#977;">
+<!ENTITY thinsp "&#8201;">
+<!ENTITY THORN "&#222;">
+<!ENTITY thorn "&#254;">
+<!ENTITY tilde "&#732;">
+<!ENTITY times "&#215;">
+<!ENTITY trade "&#8482;">
+<!ENTITY Uacute "&#218;">
+<!ENTITY uacute "&#250;">
+<!ENTITY uarr "&#8593;">
+<!ENTITY uArr "&#8657;">
+<!ENTITY Ucirc "&#219;">
+<!ENTITY ucirc "&#251;">
+<!ENTITY Ugrave "&#217;">
+<!ENTITY ugrave "&#249;">
+<!ENTITY uml "&#168;">
+<!ENTITY upsih "&#978;">
+<!ENTITY Upsilon "&#933;">
+<!ENTITY upsilon "&#965;">
+<!ENTITY Uuml "&#220;">
+<!ENTITY uuml "&#252;">
+<!ENTITY weierp "&#8472;">
+<!ENTITY Xi "&#926;">
+<!ENTITY xi "&#958;">
+<!ENTITY Yacute "&#221;">
+<!ENTITY yacute "&#253;">
+<!ENTITY yen "&#165;">
+<!ENTITY Yuml "&#376;">
+<!ENTITY yuml "&#255;">
+<!ENTITY Zeta "&#918;">
+<!ENTITY zeta "&#950;">
+<!ENTITY zwj "&#8205;">
+<!ENTITY zwnj "&#8204;">`.replace(/\n/g, ' ');
+
+  /**
+   * A reasonably strict xml declaration.
+   */
+  const XML_DECL = '<?xml version="1.0" standalone="no"?>';
+
+  /**
+   * The beginning of the XML doctype declaration.
+   */
+  const DOCTYPE_START = `<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [`;
+
+  /**
+   * The end of the XML docype declaration.
+   */
+  const DOCTYPE_END = ']>';
+
+  /**
+   * A full header for an SVG XML document.
+   */
+  const SVG_XML_HEADER = `${XML_DECL}
+    ${DOCTYPE_START}${HTML_ENTITIES}${DOCTYPE_END}`;
 
     void Promise.all([...diagrams].map(renderOneMarmaid));
   });
@@ -7672,6 +7957,24 @@ a.anchor-link {
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b2da690d">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Based on previous research concerning socioeconomic conditions, healthcare utilization, and geographic variation in Medicare spending, this project examines the following hypotheses:</p>
+<p><strong>Hypothesis 1 (BQ1): Socioeconomic Conditions and Medicare Spending</strong></p>
+<p>County-level socioeconomic conditions are associated with standardized Medicare spending per capita. Specifically, counties with higher poverty rates, higher unemployment rates, and lower median household incomes are expected to have higher Medicare spending due to potential differences in population health, access to preventive healthcare services, and healthcare needs.</p>
+<p><strong>Hypothesis 2 (BQ2): Beneficiary Characteristics and Medicare Spending</strong></p>
+<p>Beneficiary characteristics, including average beneficiary age and the percentage of dual-eligible beneficiaries, are associated with standardized Medicare spending per capita after accounting for socioeconomic conditions. Counties with older beneficiary populations and higher percentages of beneficiaries eligible for both Medicare and Medicaid are expected to have higher spending due to potentially greater healthcare needs.</p>
+<p><strong>Hypothesis 3 (BQ3): Medicare Advantage Participation and Medicare Spending</strong></p>
+<p>Medicare Advantage participation is associated with standardized fee-for-service Medicare spending per capita after accounting for socioeconomic conditions and beneficiary characteristics. Differences in Medicare Advantage enrollment may influence the composition of the Original Medicare population and contribute to geographic differences in observed spending.</p>
+<p>Because the study is observational and conducted at the county level, these hypotheses concern statistical associations rather than causal relationships.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cfcdac35">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -7689,7 +7992,46 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Scope">Scope<a class="anchor-link" href="#Scope">¶</a></h3>
+<h3 id="Scope">Scope<a class="anchor-link" href="#Scope">¶</a></h3><p>This project covers U.S. counties and county-equivalents in the 50 states for calendar year 2023. The outcome is standardized Medicare payment per capita for Original Medicare (fee-for-service) beneficiaries of all ages, taken from the CMS Medicare Geographic Variation file filtered to <code>YEAR</code> = 2023, <code>BENE_GEO_LVL</code> = County, and <code>BENE_AGE_LVL</code> = All. The socioeconomic predictors come from the ACS 2023 5-Year Estimates (2019–2023). Model 4 also includes county population density, calculated from ACS total population and land area from the 2023 Census Gazetteer.</p>
+<p><strong>Geographic coverage.</strong> Merging on five-digit FIPS codes leaves 3,143 counties. The join drops 54 CMS records and 79 ACS records, and none of them are actual counties:</p>
+<ul>
+<li><strong>CMS side:</strong> 51 placeholder rows coded as a state abbreviation plus "UNKNOWN" (FIPS ending in 000), and the three U.S. Virgin Islands districts.</li>
+<li><strong>ACS side:</strong> the District of Columbia and the 78 Puerto Rico municipios, which CMS reports only at the state level.</li>
+</ul>
+<p>All nine Connecticut planning regions matched. The analysis therefore covers the 50 states and excludes DC and the U.S. territories.</p>
+<p><strong>Analytic samples.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Sample</th>
+<th>Counties</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Merged CMS and ACS records</td>
+<td>3,143</td>
+</tr>
+<tr>
+<td>Outcome and socioeconomic predictors (EDA)</td>
+<td>3,140</td>
+</tr>
+<tr>
+<td>Models 1 and 2 (adds beneficiary age and dual-eligible share)</td>
+<td>3,121</td>
+</tr>
+<tr>
+<td>Model 3 (adds Medicare Advantage participation)</td>
+<td>3,107</td>
+</tr>
+<tr>
+<td>Model 4 (adds log population density)</td>
+<td>3,107</td>
+</tr>
+</tbody>
+</table>
+<p>The extra losses in the regression samples come from counties where CMS does not report the dual-eligible share or the Medicare Advantage participation rate.</p>
+<p><strong>Out of scope.</strong> The project does not analyze Medicare Advantage spending, individual beneficiaries, changes in spending over time, or causal effects of socioeconomic conditions on spending.</p>
 </div>
 </div>
 </div>
@@ -7711,7 +8053,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Data-Overview">Data Overview<a class="anchor-link" href="#Data-Overview">¶</a></h3><h4 id="Data-Sources">Data Sources<a class="anchor-link" href="#Data-Sources">¶</a></h4><p>This project combines two publicly available datasets to examine the relationship between socioeconomic conditions and Medicare spending across U.S. counties.</p>
+<h3 id="Data-Overview">Data Overview<a class="anchor-link" href="#Data-Overview">¶</a></h3><h4 id="Data-Sources">Data Sources<a class="anchor-link" href="#Data-Sources">¶</a></h4><p>This project combines two publicly available datasets to examine the relationship between socioeconomic conditions and Medicare spending across U.S. counties. A third public source, the Census Gazetteer county file, provides county land area and is used only to construct population density for Model 4.</p>
 <p><strong>Dataset 1: Medicare Geographic Variation</strong></p>
 <p>The first dataset is the Medicare Geographic Variation public-use file from the Centers for Medicare &amp; Medicaid Services (CMS). It contains information on Medicare spending, health-care utilization, and beneficiary characteristics at the national, state, and county levels.</p>
 <p>We use county-level observations for 2023, focusing on beneficiaries enrolled in Original Medicare (fee-for-service). The primary outcome variable is standardized Medicare payment per capita (<code>TOT_MDCR_STDZD_PYMT_PC</code>), which allows comparisons of Medicare spending across geographic areas.</p>
@@ -7720,6 +8062,8 @@ a.anchor-link {
 <p>The second dataset is the 2023 American Community Survey (ACS) 5-Year Estimates from the U.S. Census Bureau.</p>
 <p>The ACS provides demographic and socioeconomic information for U.S. counties. We use median household income, poverty rate, and unemployment rate as the primary socioeconomic indicators.</p>
 <p>The 2023 ACS 5-Year Estimates combine survey data collected from 2019 through 2023, while the CMS observations represent 2023. Therefore, the two datasets are aligned by reference year but do not represent identical data collection periods.</p>
+<p><strong>Additional Source: 2023 Census Gazetteer County File</strong></p>
+<p>The Census Gazetteer files from the U.S. Census Bureau list the land and water area of each geographic unit. We use county land area in square miles (<code>ALAND_SQMI</code>) from the 2023 county file, which uses the same county boundaries as the 2023 ACS, including the nine Connecticut planning regions. Land area is combined with ACS 2023 5-Year total population (<code>B01003_001E</code>) to calculate population density.</p>
 <p>The datasets are combined using five-digit county FIPS codes.</p>
 <h4 id="Unit-of-Observation-and-Population">Unit of Observation and Population<a class="anchor-link" href="#Unit-of-Observation-and-Population">¶</a></h4><p>The unit of observation is a U.S. county or county-equivalent geographic area. Each row in the merged dataset represents one geographic unit with Medicare spending information from CMS and socioeconomic characteristics from ACS.</p>
 <p>The Medicare spending measures describe beneficiaries enrolled in Original Medicare (fee-for-service), rather than the entire U.S. population or all Medicare beneficiaries. The ACS socioeconomic measures describe the broader county population.</p>
@@ -7736,6 +8080,9 @@ a.anchor-link {
 <p>Unemployment rate was calculated as the unemployed civilian labor force divided by the total civilian labor force, multiplied by 100.</p>
 <p>County FIPS codes were constructed by combining the two-digit state code and three-digit county code. The resulting dataset was saved as a preprocessed CSV file containing county FIPS, county name, median household income, poverty rate, and unemployment rate.</p>
 <p>The preprocessed ACS CSV is included in the submitted <code>data/</code> folder so that the main notebook can be reproduced without making additional API requests.</p>
+<p><strong>Additional Source: Census Gazetteer and Population Density</strong></p>
+<p>County land area was downloaded from the 2023 Census Gazetteer county file, and total population was retrieved through the Census Data API, both on December 4, 2026. Population density was calculated as total population divided by land area in square miles, and its natural log was taken because density is highly skewed. All 3,222 ACS counties matched a Gazetteer record. The resulting file, <code>data/ACS_2023_County_Population_Density.csv</code>, is produced by <code>supplementary_notebooks/population_density.ipynb</code>.</p>
+<p>Official source: <a href="https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2023.html">Census Gazetteer Files (2023)</a></p>
 <p><strong>Data Usage and Terms of Use</strong></p>
 <p>The CMS Medicare Geographic Variation dataset is publicly available and classified as a Public Use File (Free).</p>
 <p>The ACS data were obtained through the U.S. Census Bureau Data API and are subject to its <a href="https://www.census.gov/data/developers/about/terms-of-service.html">Terms of Service</a>. The terms permit accessing and analyzing Census data but prohibit attempts to identify individual respondents or other protected entities.</p>
@@ -7844,6 +8191,13 @@ a.anchor-link {
 <td>Numeric</td>
 <td>Percent</td>
 <td>0–100 or missing</td>
+</tr>
+<tr>
+<td><code>log_population_density</code></td>
+<td>Natural log of county population per square mile of land area (ACS total population ÷ Gazetteer land area)</td>
+<td>Float</td>
+<td>Log of persons per square mile</td>
+<td>About -3.3 to 11.2</td>
 </tr>
 </tbody>
 </table>
@@ -11738,8 +12092,8 @@ dtype: int64
 Dep. Variable:      medicare_spending   R-squared:                       0.069
 Model:                            OLS   Adj. R-squared:                  0.068
 Method:                 Least Squares   F-statistic:                     59.65
-Date:                Wed, 28 Oct 2026   Prob (F-statistic):           1.71e-37
-Time:                        15:39:28   Log-Likelihood:                -27851.
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):           1.71e-37
+Time:                        16:03:27   Log-Likelihood:                -27851.
 No. Observations:                3121   AIC:                         5.571e+04
 Df Residuals:                    3117   BIC:                         5.573e+04
 Df Model:                           3                                         
@@ -11845,8 +12199,8 @@ Notes:
 Dep. Variable:      medicare_spending   R-squared:                       0.102
 Model:                            OLS   Adj. R-squared:                  0.101
 Method:                 Least Squares   F-statistic:                     48.90
-Date:                Wed, 28 Oct 2026   Prob (F-statistic):           7.10e-49
-Time:                        15:39:28   Log-Likelihood:                -27794.
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):           7.10e-49
+Time:                        16:03:27   Log-Likelihood:                -27794.
 No. Observations:                3121   AIC:                         5.560e+04
 Df Residuals:                    3115   BIC:                         5.564e+04
 Df Model:                           5                                         
@@ -12034,8 +12388,8 @@ Missing MA participation rates: 14
 Dep. Variable:      medicare_spending   R-squared:                       0.108
 Model:                            OLS   Adj. R-squared:                  0.107
 Method:                 Least Squares   F-statistic:                     46.67
-Date:                Wed, 28 Oct 2026   Prob (F-statistic):           5.13e-55
-Time:                        15:39:28   Log-Likelihood:                -27633.
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):           5.13e-55
+Time:                        16:03:27   Log-Likelihood:                -27633.
 No. Observations:                3107   AIC:                         5.528e+04
 Df Residuals:                    3100   BIC:                         5.532e+04
 Df Model:                           6                                         
@@ -12067,6 +12421,546 @@ strong multicollinearity or other numerical problems.
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ca00970e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h4 id="Model-4:-Adding-Population-Density">Model 4: Adding Population Density<a class="anchor-link" href="#Model-4:-Adding-Population-Density">¶</a></h4><p>Following instructor feedback at the midpoint standup, Model 4 adds county population density to Model 3. Density is built in <code>supplementary_notebooks/population_density.ipynb</code> from ACS 2023 5-Year total population (<code>B01003_001E</code>) divided by land area in square miles from the 2023 Census Gazetteer county file. Because density ranges from under 1 to over 70,000 people per square mile, the model uses its natural log (<code>log_population_density</code>).</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5a4a8f99">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [75]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Load county population density</span>
+<span class="n">density</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span>
+    <span class="s2">"data/ACS_2023_County_Population_Density.csv"</span><span class="p">,</span>
+    <span class="n">dtype</span><span class="o">=</span><span class="p">{</span><span class="s2">"fips"</span><span class="p">:</span> <span class="nb">str</span><span class="p">}</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">density</span><span class="o">.</span><span class="n">shape</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>(3222, 5)
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ddaf8b51">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [76]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">analysis_model4</span> <span class="o">=</span> <span class="n">analysis_model3</span><span class="o">.</span><span class="n">merge</span><span class="p">(</span>
+    <span class="n">density</span><span class="p">[</span>
+        <span class="p">[</span>
+            <span class="s2">"fips"</span><span class="p">,</span>
+            <span class="s2">"log_population_density"</span>
+        <span class="p">]</span>
+    <span class="p">],</span>
+    <span class="n">on</span><span class="o">=</span><span class="s2">"fips"</span><span class="p">,</span>
+    <span class="n">how</span><span class="o">=</span><span class="s2">"left"</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Model 4 observations:"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">analysis_model4</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span>
+    <span class="s2">"Missing log population density:"</span><span class="p">,</span>
+    <span class="n">analysis_model4</span><span class="p">[</span><span class="s2">"log_population_density"</span><span class="p">]</span><span class="o">.</span><span class="n">isna</span><span class="p">()</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Model 4 observations: 3107
+Missing log population density: 0
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0d48780e">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [77]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">regression_df_4</span> <span class="o">=</span> <span class="n">analysis_model4</span><span class="p">[</span>
+    <span class="p">[</span>
+        <span class="s2">"medicare_spending"</span><span class="p">,</span>
+        <span class="s2">"median_household_income"</span><span class="p">,</span>
+        <span class="s2">"poverty_rate"</span><span class="p">,</span>
+        <span class="s2">"unemployment_rate"</span><span class="p">,</span>
+        <span class="s2">"BENE_AVG_AGE"</span><span class="p">,</span>
+        <span class="s2">"BENE_DUAL_PCT"</span><span class="p">,</span>
+        <span class="s2">"MA_PRTCPTN_RATE"</span><span class="p">,</span>
+        <span class="s2">"log_population_density"</span>
+    <span class="p">]</span>
+<span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="n">regression_df_4</span><span class="p">[</span><span class="s2">"income_10k"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">regression_df_4</span><span class="p">[</span><span class="s2">"median_household_income"</span><span class="p">]</span> <span class="o">/</span> <span class="mi">10000</span>
+<span class="p">)</span>
+
+<span class="n">X4</span> <span class="o">=</span> <span class="n">regression_df_4</span><span class="p">[</span>
+    <span class="p">[</span>
+        <span class="s2">"income_10k"</span><span class="p">,</span>
+        <span class="s2">"poverty_rate"</span><span class="p">,</span>
+        <span class="s2">"unemployment_rate"</span><span class="p">,</span>
+        <span class="s2">"BENE_AVG_AGE"</span><span class="p">,</span>
+        <span class="s2">"BENE_DUAL_PCT"</span><span class="p">,</span>
+        <span class="s2">"MA_PRTCPTN_RATE"</span><span class="p">,</span>
+        <span class="s2">"log_population_density"</span>
+    <span class="p">]</span>
+<span class="p">]</span>
+
+<span class="n">y4</span> <span class="o">=</span> <span class="n">regression_df_4</span><span class="p">[</span><span class="s2">"medicare_spending"</span><span class="p">]</span>
+
+<span class="n">X4</span> <span class="o">=</span> <span class="n">sm</span><span class="o">.</span><span class="n">add_constant</span><span class="p">(</span><span class="n">X4</span><span class="p">)</span>
+
+<span class="n">model_4</span> <span class="o">=</span> <span class="n">sm</span><span class="o">.</span><span class="n">OLS</span><span class="p">(</span><span class="n">y4</span><span class="p">,</span> <span class="n">X4</span><span class="p">)</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">cov_type</span><span class="o">=</span><span class="s2">"HC3"</span><span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="n">model_4</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:      medicare_spending   R-squared:                       0.124
+Model:                            OLS   Adj. R-squared:                  0.122
+Method:                 Least Squares   F-statistic:                     55.56
+Date:                Fri, 04 Dec 2026   Prob (F-statistic):           3.29e-75
+Time:                        16:03:27   Log-Likelihood:                -27606.
+No. Observations:                3107   AIC:                         5.523e+04
+Df Residuals:                    3099   BIC:                         5.528e+04
+Df Model:                           7                                         
+Covariance Type:                  HC3                                         
+==========================================================================================
+                             coef    std err          z      P&gt;|z|      [0.025      0.975]
+------------------------------------------------------------------------------------------
+const                  -1.684e+04   2935.091     -5.738      0.000   -2.26e+04   -1.11e+04
+income_10k              -139.6521     33.723     -4.141      0.000    -205.747     -73.557
+poverty_rate              78.8434     12.282      6.419      0.000      54.770     102.917
+unemployment_rate        -44.0455     19.248     -2.288      0.022     -81.772      -6.319
+BENE_AVG_AGE             378.0827     38.929      9.712      0.000     301.784     454.382
+BENE_DUAL_PCT           2918.3589    752.389      3.879      0.000    1443.704    4393.014
+MA_PRTCPTN_RATE         -341.0315    289.133     -1.179      0.238    -907.722     225.659
+log_population_density   184.5862     27.689      6.666      0.000     130.317     238.855
+==============================================================================
+Omnibus:                      692.844   Durbin-Watson:                   1.216
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             3074.901
+Skew:                           1.012   Prob(JB):                         0.00
+Kurtosis:                       7.434   Cond. No.                     6.32e+03
+==============================================================================
+
+Notes:
+[1] Standard Errors are heteroscedasticity robust (HC3)
+[2] The condition number is large, 6.32e+03. This might indicate that there are
+strong multicollinearity or other numerical problems.
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e782172b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [78]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Compare Model 3 and Model 4</span>
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
+    <span class="s2">"Model 3"</span><span class="p">:</span> <span class="n">model_3</span><span class="o">.</span><span class="n">params</span><span class="p">,</span>
+    <span class="s2">"Model 3 p-value"</span><span class="p">:</span> <span class="n">model_3</span><span class="o">.</span><span class="n">pvalues</span><span class="p">,</span>
+    <span class="s2">"Model 4"</span><span class="p">:</span> <span class="n">model_4</span><span class="o">.</span><span class="n">params</span><span class="p">,</span>
+    <span class="s2">"Model 4 p-value"</span><span class="p">:</span> <span class="n">model_4</span><span class="o">.</span><span class="n">pvalues</span>
+<span class="p">})</span>
+
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">comparison</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+
+<span class="n">comparison</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[78]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>Model 3</th>
+<th>Model 3 p-value</th>
+<th>Model 4</th>
+<th>Model 4 p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>BENE_AVG_AGE</th>
+<td>391.328</td>
+<td>0.000</td>
+<td>378.083</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>BENE_DUAL_PCT</th>
+<td>2673.180</td>
+<td>0.001</td>
+<td>2918.359</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>MA_PRTCPTN_RATE</th>
+<td>667.594</td>
+<td>0.011</td>
+<td>-341.032</td>
+<td>0.238</td>
+</tr>
+<tr>
+<th>const</th>
+<td>-18463.825</td>
+<td>0.000</td>
+<td>-16842.754</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>income_10k</th>
+<td>-27.747</td>
+<td>0.352</td>
+<td>-139.652</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>log_population_density</th>
+<td>NaN</td>
+<td>NaN</td>
+<td>184.586</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>poverty_rate</th>
+<td>89.984</td>
+<td>0.000</td>
+<td>78.843</td>
+<td>0.000</td>
+</tr>
+<tr>
+<th>unemployment_rate</th>
+<td>-31.210</td>
+<td>0.109</td>
+<td>-44.045</td>
+<td>0.022</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9e66f8b6">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [79]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"Model 3 R-squared:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">model_3</span><span class="o">.</span><span class="n">rsquared</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Model 4 R-squared:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">model_4</span><span class="o">.</span><span class="n">rsquared</span><span class="p">,</span> <span class="mi">3</span><span class="p">))</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Model 3 R-squared: 0.108
+Model 4 R-squared: 0.124
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=884037a5">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [80]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">density_corr</span> <span class="o">=</span> <span class="n">regression_df_4</span><span class="p">[</span>
+    <span class="p">[</span>
+        <span class="s2">"log_population_density"</span><span class="p">,</span>
+        <span class="s2">"median_household_income"</span><span class="p">,</span>
+        <span class="s2">"MA_PRTCPTN_RATE"</span><span class="p">,</span>
+        <span class="s2">"medicare_spending"</span>
+    <span class="p">]</span>
+<span class="p">]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+
+<span class="n">density_corr</span><span class="o">.</span><span class="n">corr</span><span class="p">()</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[80]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>log_population_density</th>
+<th>median_household_income</th>
+<th>MA_PRTCPTN_RATE</th>
+<th>medicare_spending</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>log_population_density</th>
+<td>1.000000</td>
+<td>0.399986</td>
+<td>0.488427</td>
+<td>0.041515</td>
+</tr>
+<tr>
+<th>median_household_income</th>
+<td>0.399986</td>
+<td>1.000000</td>
+<td>-0.107370</td>
+<td>-0.202254</td>
+</tr>
+<tr>
+<th>MA_PRTCPTN_RATE</th>
+<td>0.488427</td>
+<td>-0.107370</td>
+<td>1.000000</td>
+<td>0.023222</td>
+</tr>
+<tr>
+<th>medicare_spending</th>
+<td>0.041515</td>
+<td>-0.202254</td>
+<td>0.023222</td>
+<td>1.000000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=33c6e485">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [81]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.stats.outliers_influence</span><span class="w"> </span><span class="kn">import</span> <span class="n">variance_inflation_factor</span>
+
+<span class="c1"># X4 already includes the constant; its VIF row can be ignored</span>
+<span class="n">vif_results_4</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">()</span>
+
+<span class="n">vif_results_4</span><span class="p">[</span><span class="s2">"variable"</span><span class="p">]</span> <span class="o">=</span> <span class="n">X4</span><span class="o">.</span><span class="n">columns</span>
+<span class="n">vif_results_4</span><span class="p">[</span><span class="s2">"VIF"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">variance_inflation_factor</span><span class="p">(</span><span class="n">X4</span><span class="o">.</span><span class="n">values</span><span class="p">,</span> <span class="n">i</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">X4</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="p">]</span>
+
+<span class="n">vif_results_4</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[81]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>variable</th>
+<th>VIF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>const</td>
+<td>1.000000</td>
+</tr>
+<tr>
+<th>1</th>
+<td>income_10k</td>
+<td>2.908095</td>
+</tr>
+<tr>
+<th>2</th>
+<td>poverty_rate</td>
+<td>3.219304</td>
+</tr>
+<tr>
+<th>3</th>
+<td>unemployment_rate</td>
+<td>1.543948</td>
+</tr>
+<tr>
+<th>4</th>
+<td>BENE_AVG_AGE</td>
+<td>1.860929</td>
+</tr>
+<tr>
+<th>5</th>
+<td>BENE_DUAL_PCT</td>
+<td>2.092985</td>
+</tr>
+<tr>
+<th>6</th>
+<td>MA_PRTCPTN_RATE</td>
+<td>1.800918</td>
+</tr>
+<tr>
+<th>7</th>
+<td>log_population_density</td>
+<td>1.911629</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7f2b3f3c">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Interpretation of Model 4</strong></p>
+<p>Adding log population density raises R² from 0.108 to 0.124 (adjusted R² from 0.107 to 0.122) on the same 3,107 counties. Holding the other variables constant, density is positively associated with standardized spending: a doubling of population density is associated with about $128 higher spending per beneficiary (184.6 × ln 2, p &lt; 0.001). On its own, density is almost uncorrelated with spending (r = 0.042), so its association only appears once income and Medicare Advantage participation are held constant.</p>
+<p>Including density changes three other results:</p>
+<ul>
+<li><strong>Median household income</strong> becomes negative and statistically significant, at about $140 lower spending per $10,000 of income (p &lt; 0.001), after being non-significant in Models 1 to 3. Denser counties tend to have higher incomes (r = 0.40), so without density in the model the income coefficient also absorbed part of the urban–rural difference in spending.</li>
+<li><strong>Medicare Advantage participation</strong> is no longer significant, and its sign reverses (from +$668, p = 0.011, to -$341, p = 0.238). Participation is higher in denser counties (r = 0.49), so the positive association in Model 3 appears to reflect urban–rural differences rather than an independent association with fee-for-service spending. This weakens the support for BQ3.</li>
+<li><strong>Unemployment rate</strong> becomes negative and significant (-$44 per percentage point, p = 0.022).</li>
+</ul>
+<p>Poverty rate, average beneficiary age, and dual-eligible share remain positive and significant, with coefficients similar to Model 3. All VIFs are below 3.3, so multicollinearity is not severe. As with the other models, these are adjusted associations, not causal effects.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=87376596">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -12093,7 +12987,7 @@ strong multicollinearity or other numerical problems.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [75]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [82]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">correlation_df</span> <span class="o">=</span> <span class="n">analysis_complete</span><span class="p">[</span>
@@ -12119,7 +13013,7 @@ strong multicollinearity or other numerical problems.
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[75]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[82]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -12210,7 +13104,7 @@ strong multicollinearity or other numerical problems.
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [76]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [83]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">statsmodels.stats.outliers_influence</span><span class="w"> </span><span class="kn">import</span> <span class="n">variance_inflation_factor</span>
@@ -12244,7 +13138,7 @@ strong multicollinearity or other numerical problems.
 </div>
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[76]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[83]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -12390,7 +13284,12 @@ strong multicollinearity or other numerical problems.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Regulatory-Context">Regulatory Context<a class="anchor-link" href="#Regulatory-Context">¶</a></h3>
+<h3 id="Regulatory-Context">Regulatory Context<a class="anchor-link" href="#Regulatory-Context">¶</a></h3><ul>
+<li><strong>Health data privacy.</strong> Both datasets are public, aggregate, county-level files. They contain no individual records and no protected health information (PHI) as defined under HIPAA, so the HIPAA Privacy Rule does not restrict this analysis. The project involves no interaction with people and no identifiable private information.</li>
+<li><strong>CMS small-cell suppression.</strong> CMS suppresses values for small beneficiary counts in the public-use file (stored as <code>*</code>) to protect beneficiary privacy. We treat these values as missing and do not attempt to recover or estimate them.</li>
+<li><strong>Census confidentiality.</strong> ACS responses are confidential under Title 13 of the U.S. Code, and published estimates go through the Census Bureau's disclosure avoidance procedures. Our use follows the Census Data API Terms of Service described in the Data Usage and Terms of Use section, including the ban on attempting to identify respondents.</li>
+<li><strong>Payment policy context.</strong> Standardized payments remove geographic differences in Medicare payment rates (for example, local wage index adjustments). Remaining differences therefore reflect how much care beneficiaries use, not local prices. This matters because county findings could be cited in debates over Medicare payment and benefit policy, which is why we report associations only.</li>
+</ul>
 </div>
 </div>
 </div>
@@ -12401,7 +13300,13 @@ strong multicollinearity or other numerical problems.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Bias-and-Fairness">Bias and Fairness<a class="anchor-link" href="#Bias-and-Fairness">¶</a></h3>
+<h3 id="Bias-and-Fairness">Bias and Fairness<a class="anchor-link" href="#Bias-and-Fairness">¶</a></h3><ul>
+<li><strong>Unequal measurement precision.</strong> Fee-for-service beneficiary counts range from 11 to about 543,000 per county (median about 3,000). In the smallest decile (682 beneficiaries or fewer, 315 counties), the standard deviation of spending is about $2,991, compared with $1,718 in all other counties. Unweighted OLS gives every county equal weight, so these noisier estimates have as much influence on the coefficients as large counties with stable estimates.</li>
+<li><strong>Who the outcome represents.</strong> Spending covers only fee-for-service beneficiaries. The Medicare Advantage share averages about 44% and exceeds 50% in 1,252 counties, so in roughly 40% of counties the outcome describes a minority of beneficiaries. If the people who stay in fee-for-service differ in health or income from those who switch, and that difference tracks county economic conditions, the socioeconomic coefficients could be biased.</li>
+<li><strong>Excluded populations.</strong> DC and Puerto Rico are dropped because CMS reports them only at the state level. Puerto Rico has some of the highest poverty rates under U.S. jurisdiction, so its exclusion removes a population that is directly relevant to the research question.</li>
+<li><strong>ACS sampling error.</strong> ACS estimates for small counties have wider margins of error. We use the point estimates without their margins of error, which adds noise to the predictors and tends to weaken the estimated associations.</li>
+<li><strong>Risk of stigmatizing communities.</strong> Higher spending in high-poverty counties reflects higher health care use and need. It should not be read as overuse or as a judgment about those communities (see Ethical Principle 3).</li>
+</ul>
 </div>
 </div>
 </div>
@@ -12412,7 +13317,54 @@ strong multicollinearity or other numerical problems.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Risk-Assessment">Risk Assessment<a class="anchor-link" href="#Risk-Assessment">¶</a></h3>
+<h3 id="Risk-Assessment">Risk Assessment<a class="anchor-link" href="#Risk-Assessment">¶</a></h3><table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Likelihood</th>
+<th>Impact</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Associations read as causal effects (for example, "poverty causes higher spending")</td>
+<td>Medium</td>
+<td>High</td>
+<td>Hypotheses and conclusions are framed as associations, and the observational design is stated in the Limitations.</td>
+</tr>
+<tr>
+<td>County results applied to individual beneficiaries (ecological fallacy)</td>
+<td>Medium</td>
+<td>High</td>
+<td>Unit of analysis is stated in the Scope and Limitations, and results describe county averages only.</td>
+</tr>
+<tr>
+<td>Findings used to argue for reducing payments to high-poverty counties</td>
+<td>Low</td>
+<td>High</td>
+<td>Spending is presented as reflecting health care need, not inefficiency.</td>
+</tr>
+<tr>
+<td>Noisy small-county estimates driving the results</td>
+<td>Medium</td>
+<td>Medium</td>
+<td>Heteroscedasticity-robust (HC3) standard errors, and the small-county variance gap is documented.</td>
+</tr>
+<tr>
+<td>Data processing errors in the FIPS merge</td>
+<td>Low</td>
+<td>Medium</td>
+<td>Unmatched records on both sides and Connecticut planning regions were checked and documented.</td>
+</tr>
+<tr>
+<td>Re-identification of individuals</td>
+<td>Very low</td>
+<td>High</td>
+<td>Data are public aggregates with CMS small-cell suppression, and no linkage to individual-level data is attempted.</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>
@@ -12423,7 +13375,16 @@ strong multicollinearity or other numerical problems.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Limitations">Limitations<a class="anchor-link" href="#Limitations">¶</a></h3>
+<h3 id="Limitations">Limitations<a class="anchor-link" href="#Limitations">¶</a></h3><ol>
+<li><strong>Observational, cross-sectional design.</strong> We can estimate adjusted associations but not causal effects. Important factors remain uncontrolled, including beneficiary health status, local health care supply, and state Medicaid policy.</li>
+<li><strong>Ecological fallacy.</strong> The unit of analysis is the county. Associations between county averages do not tell us how income or poverty relates to spending for individual beneficiaries.</li>
+<li><strong>Fee-for-service population only.</strong> The outcome excludes Medicare Advantage enrollees, who make up about 44% of beneficiaries on average and a majority in 1,252 counties.</li>
+<li><strong>Timing mismatch.</strong> The CMS outcome is calendar year 2023, while the ACS 5-Year Estimates pool 2019 through 2023 and average across the COVID-19 period. This likely weakens the estimated associations, especially for unemployment, which changed the most during those years.</li>
+<li><strong>Small-county noise.</strong> Spending in the smallest decile of counties varies about three times as much as in other counties, and part of that variation is probably measurement noise.</li>
+<li><strong>Correlated predictors.</strong> Income and poverty are strongly correlated (r = -0.733), and the dual-eligible share is correlated with both. The highest VIF is 3.14 (poverty rate, Model 3 predictors), below the usual cutoff of 5, so no variable was dropped. However, each coefficient reflects only the variation that predictor does not share with the others.</li>
+<li><strong>Limited explanatory power.</strong> The models explain a small share of the variation in spending, which shows that most county differences come from factors outside the model.</li>
+<li><strong>Complete-case analysis.</strong> Counties missing the dual-eligible share or Medicare Advantage rate are dropped (36 counties by Model 3). The loss is small, but these counties may not be missing at random.</li>
+</ol>
 </div>
 </div>
 </div>
@@ -12434,7 +13395,15 @@ strong multicollinearity or other numerical problems.
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Reproducibility-Assumptions">Reproducibility Assumptions<a class="anchor-link" href="#Reproducibility-Assumptions">¶</a></h3>
+<h3 id="Reproducibility-Assumptions">Reproducibility Assumptions<a class="anchor-link" href="#Reproducibility-Assumptions">¶</a></h3><ul>
+<li><strong>Software.</strong> The notebook was run with Python 3.13 and the packages listed in <code>requirements.txt</code> (see Environment Details and <code>README.md</code>).</li>
+<li><strong>Input data.</strong> The analysis reads the CMS 2014–2024 Medicare Geographic Variation public-use file and the preprocessed ACS 2023 5-Year CSV from the <code>data/</code> folder. Both were accessed on September 10, 2026. CMS and the Census Bureau can revise published files, so a fresh download may not exactly match the submitted data.</li>
+<li><strong>Population density.</strong> <code>data/ACS_2023_County_Population_Density.csv</code> is produced by <code>supplementary_notebooks/population_density.ipynb</code>, which downloads ACS total population through the Census Data API (an API key is required) and land area from the 2023 Census Gazetteer. The main notebook reads the saved CSV and does not require network access.</li>
+<li><strong>ACS rebuild.</strong> The preprocessed ACS file can be regenerated with <code>supplementary_notebooks/asc_download.ipynb</code> through the Census Data API. The main notebook does not require API access.</li>
+<li><strong>Execution order.</strong> Cells must be run from top to bottom in a fresh kernel, because later cells depend on objects created earlier (for example, Model 3 uses the Medicare Advantage table built during data preparation). File paths are relative to the repository root.</li>
+<li><strong>Determinism.</strong> The analysis has no random components, so the same inputs and package versions produce the same results.</li>
+<li><strong>Supplementary checks.</strong> <code>supplementary_notebooks/scope_and_limitations.ipynb</code> runs <code>main.ipynb</code> first and works with the same data objects, so it should be run after the main notebook runs cleanly.</li>
+</ul>
 </div>
 </div>
 </div>
@@ -12450,6 +13419,23 @@ strong multicollinearity or other numerical problems.
 </div>
 </div>
 </div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=36b342ee">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>This project examined the relationship between county-level socioeconomic conditions and standardized Medicare spending per capita across U.S. counties in 2023. By integrating Medicare Geographic Variation data from CMS with socioeconomic indicators from the American Community Survey, the analysis identified several geographic patterns in Medicare spending.</p>
+<p>Regarding the first business question, poverty rate demonstrated the most consistent association with standardized Medicare spending among the socioeconomic indicators examined. Counties in the highest poverty quartile had average Medicare spending approximately $1,130 higher per beneficiary than counties in the lowest poverty quartile. Furthermore, poverty remained positively and statistically significantly associated with Medicare spending across all three regression models.</p>
+<p>Median household income demonstrated a negative correlation with Medicare spending during exploratory analysis but was not statistically significant after accounting for other explanatory variables. Unemployment rate demonstrated a weaker and less consistent relationship across the regression models.</p>
+<p>Regarding the second business question, average beneficiary age and dual eligibility were positively and statistically significantly associated with Medicare spending after accounting for socioeconomic conditions. Incorporating these characteristics increased the explanatory power of the regression analysis, suggesting that beneficiary characteristics contribute to geographic differences in Medicare spending.</p>
+<p>Regarding the third business question, Medicare Advantage participation demonstrated a positive and statistically significant association with standardized fee-for-service Medicare spending after accounting for socioeconomic and beneficiary characteristics. However, this relationship should be interpreted cautiously because the spending outcome excludes Medicare Advantage expenditures and may reflect differences in the composition of the Original Medicare population.</p>
+<p>Despite these findings, the most comprehensive current regression model explains approximately 10.8% of the observed variation in Medicare spending. This indicates that additional factors, including beneficiary health status, geographic characteristics, healthcare accessibility, and provider availability, may contribute to spending variation.</p>
+<p>Overall, the findings suggest that socioeconomic conditions, particularly poverty, are relevant to understanding geographic variation in Medicare spending. However, the observational and county-level nature of the study limits causal interpretation. The results provide a foundation for further investigation into the relationship between socioeconomic disadvantage, healthcare utilization, and Medicare expenditures.</p>
+</div>
+</div>
+</div>
+</div>
 <div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ef6b6d56">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
@@ -12457,6 +13443,22 @@ strong multicollinearity or other numerical problems.
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="Future-Work">Future Work<a class="anchor-link" href="#Future-Work">¶</a></h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=53118101">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Healthcare-Accessibility-and-Provider-Availability">Healthcare Accessibility and Provider Availability<a class="anchor-link" href="#Healthcare-Accessibility-and-Provider-Availability">¶</a></h3><p>Future research could incorporate measures of healthcare infrastructure, such as hospital beds, primary care physicians, and specialist physicians per 1,000 residents. These measures could help evaluate whether differences in healthcare supply and accessibility contribute to geographic variation in Medicare spending.</p>
+<p>Population density and rurality may provide geographic context but should not be considered direct substitutes for healthcare resource availability.</p>
+<h3 id="Sensitivity-Analysis">Sensitivity Analysis<a class="anchor-link" href="#Sensitivity-Analysis">¶</a></h3><p>Additional sensitivity analyses could compare beneficiary-weighted and unweighted regression models, assess the influence of counties with small beneficiary populations, and evaluate the effects of potentially influential observations.</p>
+<p>Regression models could also be compared using identical complete-case samples to ensure that differences in model performance are not influenced by changes in the analytical population.</p>
+<h3 id="Longitudinal-Analysis">Longitudinal Analysis<a class="anchor-link" href="#Longitudinal-Analysis">¶</a></h3><p>Although the current project focuses on 2023, the CMS Medicare Geographic Variation dataset contains observations from multiple years. Future research could incorporate longitudinal data to examine whether socioeconomic associations with Medicare spending remain consistent over time.</p>
+<p>Together, these extensions could improve the explanatory power and methodological robustness of the analysis while providing a more comprehensive understanding of the factors associated with geographic variation in Medicare spending.</p>
 </div>
 </div>
 </div>
@@ -12513,9 +13515,19 @@ strong multicollinearity or other numerical problems.
 <p><strong>Denali Wood</strong></p>
 <ul>
 <li><strong>Milestone 1b Proposal:</strong> Wrote the Project Objectives and Problem Statement and Business Questions sections.</li>
+<li><strong>Project Standup:</strong> Spoke of the "Challenges &amp; Limitations" and "Next Steps and Timeline" during the project standup on October 22nd, 2026.</li>
+<li><strong>Core Project Development and Analysis:</strong><ul>
+<li>Wrote the Hypothesis, Conclusion, and Future Work sections.</li>
+</ul>
+</li>
 </ul>
 <p><strong>Taqi Abusaif</strong></p>
-<p><em>To be completed.</em></p>
+<ul>
+<li><strong>Milestone 1b Proposal:</strong> Wrote the Scope and Limitations section.</li>
+<li><strong>Supporting Notebook:</strong> Developed <code>scope_and_limitations.ipynb</code>, which verifies the analytic sample sizes, documents the records lost in the CMS–ACS FIPS merge (including DC, Puerto Rico, and Connecticut planning regions), quantifies Medicare Advantage participation, compares spending variance in small and large counties, and recomputes VIFs for the Model 3 predictors.</li>
+<li><strong>Technical Report:</strong> Wrote the Scope, Regulatory Context, Bias and Fairness, Risk Assessment, Limitations, and Reproducibility Assumptions sections.</li>
+<li><strong>Population Density and Model 4:</strong> Built county population density from ACS total population and 2023 Census Gazetteer land area (<code>population_density.ipynb</code>), added Model 4 to the regression analysis with a Model 3 comparison, VIF check, and interpretation, and documented the additional data source.</li>
+</ul>
 </div>
 </div>
 </div>
